@@ -1,0 +1,44 @@
+import { pgEnum, pgTable } from 'drizzle-orm/pg-core';
+import { uuid, varchar, text, timestamp } from 'drizzle-orm/pg-core';
+import { index } from 'drizzle-orm/pg-core';
+import { userTable } from './user.schema';
+
+export const postComment = pgTable(
+  'postComment',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => userTable.id, { onDelete: 'cascade' }),
+    postId: uuid('post_id')
+      .notNull()
+      .references(() => postTable.id, { onDelete: 'cascade' }),
+    comment: text('comment'),
+    createdAt: timestamp('createdAt').defaultNow(),
+  },
+  (table) => [
+    index('postComment_userId_postId_idx').on(table.userId, table.postId),
+  ],
+);
+
+export const postTable = pgTable(
+  'posts',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    title: varchar('title', { length: 255 }).notNull(),
+    image: text('image'),
+    video: text('video'),
+    description: text('description').notNull(),
+    createdBy: uuid('created_by')
+      .notNull()
+      .references(() => userTable.id),
+    createdAt: timestamp('created_at').defaultNow(),
+    updatedAt: timestamp('updated_at')
+      .defaultNow()
+      .$onUpdateFn(() => new Date()),
+  },
+  (table) => [
+    index('post_created_by_idx').on(table.createdBy),
+    index('post_created_at_idx').on(table.createdAt),
+  ],
+);
