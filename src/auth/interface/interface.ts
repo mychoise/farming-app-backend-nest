@@ -9,3 +9,5 @@ export interface LoginInterface {
   email: string;
   password: string;
 }
+
+export type UserRole = 'user' | 'admin';
